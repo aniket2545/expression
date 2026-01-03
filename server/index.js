@@ -124,11 +124,30 @@ app.post("/admin/upload/:fest", auth, upload.single("image"), (req, res) => {
 });
 
 // -------------------- LIST MEDIA --------------------
-app.get("/media/:fest", (req, res) => {
-  const folder = path.join(__dirname, "media", req.params.fest);
-  if (!fs.existsSync(folder)) return res.json([]);
-  const files = fs.readdirSync(folder).filter(f => !f.startsWith("."));
-  res.json(files);
+app.get("/media/:fest", async (req, res) => {
+  try {
+    const folder = path.join(__dirname, "media", req.params.fest);
+    if (!fs.existsSync(folder)) return res.json([]);
+
+    const files = fs.readdirSync(folder).filter(f => !f.startsWith("."));
+
+    const result = await Promise.all(
+      files.map(async (filename) => {
+        const filePath = path.join(folder, filename);
+        const stat = await fs.promises.stat(filePath);
+
+        return {
+          filename,
+          uploadedAt: stat.birthtime // or stat.mtime
+        };
+      })
+    );
+
+    res.json(result);
+  } catch (err) {
+    console.error("Media listing error:", err);
+    res.status(500).json({ error: "Failed to read media" });
+  }
 });
 
 // -------------------- START --------------------

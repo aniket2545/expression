@@ -3,30 +3,31 @@ import { useEffect, useState } from "react";
 export default function Gallery({ onOpen }) {
   const [items, setItems] = useState([]);
 
-  useEffect(() => {
-    async function load() {
-      const fests = ["expression", "novatos", "invicta"];
+useEffect(() => {
+  async function load() {
+    const fests = ["expression", "novatos", "invicta"];
 
-      const results = await Promise.all(
-        fests.map((fest) =>
-          fetch(`http://localhost:4000/media/${fest}`)
-            .then((r) => r.json())
-            .then((files) =>
-              files.map((file) => ({
-                type: file.endsWith(".mp4") ? "video" : "image",
-                src: `http://localhost:4000/media/${fest}/${file}`,
-                alt: `${fest} media`,
-                fest,
-              }))
-            )
-        )
-      );
+    const results = await Promise.all(
+      fests.map((fest) =>
+        fetch(`http://localhost:4000/media/${fest}`)
+          .then((r) => r.json())
+          .then((files) =>
+            files.map(({ filename }) => ({
+              type: filename.endsWith(".mp4") ? "video" : "image",
+              src: `http://localhost:4000/media/${fest}/${filename}`,
+              alt: `${fest} media`,
+              fest,
+            }))
+          )
+      )
+    );
 
-      setItems(results.flat());
-    }
+    setItems(results.flat());
+  }
 
-    load();
-  }, []);
+  load();
+}, []);
+
 
   return (
     <section className="section gallery-section" id="gallery-fests">

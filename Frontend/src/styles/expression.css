@@ -515,3 +515,10 @@
     .footer-inner span {
       color: var(--gold-light);
     }
+    .year-heading {
+  font-size: 1.6rem;
+  margin-bottom: 1rem;
+  border-left: 4px solid var(--accent);
+  padding-left: 0.75rem;
+  color: var(--white);
+}

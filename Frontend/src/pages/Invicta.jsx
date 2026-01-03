@@ -24,11 +24,11 @@ export default function Invicta({ onLightboxOpen = () => {} }) {
       try {
         const res = await fetch(`${API_BASE}/media/invicta`);
         if (!res.ok) throw new Error(`Server responded ${res.status}`);
-        const files = await res.json();
+        const files = await res.json(); // [{ filename, uploadedAt }]
 
         if (!mounted) return;
 
-        const mapped = files.map((filename) => {
+        const mapped = files.map(({ filename, uploadedAt }) => {
           const src = `${API_BASE}/media/invicta/${encodeURIComponent(filename)}`;
           const ext = filename.split(".").pop().toLowerCase();
           const isVideo = ["mp4", "webm", "mov"].includes(ext);
@@ -37,7 +37,8 @@ export default function Invicta({ onLightboxOpen = () => {} }) {
             filename,
             src,
             type: isVideo ? "video" : "image",
-            alt: `Invicta - ${filename}`
+            alt: `Invicta - ${filename}`,
+            year: new Date(uploadedAt).getFullYear()
           };
         });
 
@@ -55,6 +56,14 @@ export default function Invicta({ onLightboxOpen = () => {} }) {
       mounted = false;
     };
   }, [API_BASE]);
+
+  const groupedByYear = media.reduce((acc, item) => {
+    acc[item.year] = acc[item.year] || [];
+    acc[item.year].push(item);
+    return acc;
+  }, {});
+
+  const years = Object.keys(groupedByYear).sort((a, b) => b - a);
 
   return (
     <main>
@@ -123,33 +132,39 @@ export default function Invicta({ onLightboxOpen = () => {} }) {
           {loading && <p>Loading gallery…</p>}
           {error && <p style={{ color: "salmon" }}>{error}</p>}
 
-          <div className="gallery-grid">
-            {media.map((item, i) => (
-              <div
-                key={item.filename + "-" + i}
-                className="gallery-item"
-                tabIndex={0}
-                role="button"
-                onClick={() => onLightboxOpen(item.type, item.src)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    onLightboxOpen(item.type, item.src);
-                  }
-                }}
-              >
-                {item.type === "image" ? (
-                  <img src={item.src} alt={item.alt} loading="lazy" />
-                ) : (
-                  <img src="/images/after-thumb.jpg" alt={item.alt} loading="lazy" />
-                )}
-              </div>
-            ))}
+          {years.map((year) => (
+            <div key={year} style={{ marginBottom: "3rem" }}>
+              <h3 className="year-heading">{year}</h3>
 
-            {!loading && media.length === 0 && (
-              <p className="muted">No media uploaded yet for Invicta.</p>
-            )}
-          </div>
+              <div className="gallery-grid">
+                {groupedByYear[year].map((item, i) => (
+                  <div
+                    key={item.filename + "-" + i}
+                    className="gallery-item"
+                    tabIndex={0}
+                    role="button"
+                    onClick={() => onLightboxOpen(item.type, item.src)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        onLightboxOpen(item.type, item.src);
+                      }
+                    }}
+                  >
+                    {item.type === "image" ? (
+                      <img src={item.src} alt={item.alt} loading="lazy" />
+                    ) : (
+                      <img src="/images/after-thumb.jpg" alt={item.alt} loading="lazy" />
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+
+          {!loading && media.length === 0 && (
+            <p className="muted">No media uploaded yet for Invicta.</p>
+          )}
         </div>
       </section>
     </main>

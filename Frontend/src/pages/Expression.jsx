@@ -3,52 +3,51 @@ import "../styles/expression.css";
 import useRouteReset from "../hooks/useRouteReset";
 import useScrollReveal from "../hooks/useScrollReveal";
 
-/**
- * Props:
- *  - onLightboxOpen(type: "image"|"video", src: string)  // optional
- */
 export default function Expression({ onLightboxOpen = () => {} }) {
   useRouteReset();
   useScrollReveal();
 
-  const [images, setImages] = useState([]); // { src, alt, filename }
+  const [images, setImages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // prefer env var if set, otherwise localhost
   const API_BASE = (process.env.REACT_APP_API_URL || "http://localhost:4000").replace(/\/$/, "");
 
   useEffect(() => {
     window.scrollTo(0, 0);
 
     let mounted = true;
+
     async function load() {
       setLoading(true);
       setError("");
+
       try {
         const res = await fetch(`${API_BASE}/media/expression`);
         if (!res.ok) throw new Error(`Server responded ${res.status}`);
-        const files = await res.json(); // array of filenames
+
+        const files = await res.json(); // [{ filename, uploadedAt }]
+
         if (!mounted) return;
 
-        const imgs = files
-          .filter((f) => !!f) // basic sanity
-          .map((filename) => {
-            const src = `${API_BASE}/media/expression/${encodeURIComponent(filename)}`;
-            const ext = filename.split(".").pop().toLowerCase();
-            const isVideo = ["mp4", "webm", "mov"].includes(ext);
-            return {
-              filename,
-              src,
-              alt: `Expression - ${filename}`,
-              type: isVideo ? "video" : "image",
-            };
-          });
+        const imgs = files.map(({ filename, uploadedAt }) => {
+          const src = `${API_BASE}/media/expression/${encodeURIComponent(filename)}`;
+          const ext = filename.split(".").pop().toLowerCase();
+          const isVideo = ["mp4", "webm", "mov"].includes(ext);
+
+          return {
+            filename,
+            src,
+            alt: `Expression - ${filename}`,
+            type: isVideo ? "video" : "image",
+            year: new Date(uploadedAt).getFullYear()
+          };
+        });
 
         setImages(imgs);
       } catch (err) {
         console.error("Failed to load expression media:", err);
-        setError("Failed to load media. Make sure the server is running and CORS is allowed.");
+        setError("Failed to load media. Make sure the server is running.");
       } finally {
         if (mounted) setLoading(false);
       }
@@ -59,6 +58,14 @@ export default function Expression({ onLightboxOpen = () => {} }) {
       mounted = false;
     };
   }, [API_BASE]);
+
+  const groupedByYear = images.reduce((acc, img) => {
+    acc[img.year] = acc[img.year] || [];
+    acc[img.year].push(img);
+    return acc;
+  }, {});
+
+  const years = Object.keys(groupedByYear).sort((a, b) => b - a);
 
   return (
     <main>
@@ -114,86 +121,51 @@ export default function Expression({ onLightboxOpen = () => {} }) {
             Expression is where stories step off the page and onto the stage.
             It’s a living festival of ideas, emotions and voices — built for students who love to express, perform, write, and create.
           </p>
-
-          <div className="about-grid">
-            <div className="about-card">
-              <h3>What Happens Here</h3>
-              <p>
-                Over the span of the fest, Expression transforms the campus into a creative playground:
-              </p>
-              <ul>
-                <li>Stage plays and theatre performances</li>
-                <li>Slam poetry and spoken word sessions</li>
-                <li>Open mic nights for music and standup</li>
-                <li>Film screenings & short film contests</li>
-                <li>Art showcases, doodle walls & live sketching</li>
-              </ul>
-            </div>
-
-            <div className="about-card">
-              <h3>Why It Matters</h3>
-              <p>
-                Expression is designed to give every student a safe, loud and supportive platform to be seen and heard — whether you are stepping on stage for the hundredth time or the first time.
-              </p>
-              <p style={{ marginTop: "1rem" }}>
-                Slogan: <strong>“Where culture meets creativity, and every voice becomes art.”</strong>
-              </p>
-            </div>
-          </div>
         </div>
       </section>
 
-      {/* ARTISTS / AUTO GALLERY (fetched) */}
+      {/* GALLERY */}
       <section className="section" id="artists">
         <div className="container">
           <p className="section-subtitle">Artists & Performers</p>
           <h2 className="section-title">Artist Gallery</h2>
-          <p className="section-text">
-            A visual wall of performers, bands, poets, and creators who defined Expression.
-            Click any thumbnail to open it full-screen.
-          </p>
 
           {loading && <p>Loading gallery…</p>}
-          {error && <p className="muted" style={{ color: "salmon" }}>{error}</p>}
+          {error && <p style={{ color: "salmon" }}>{error}</p>}
 
-          <div className="gallery-grid" aria-live="polite">
-            {images.map((item, i) => (
-              <div
-                key={item.filename + "-" + i}
-                className="gallery-item"
-                role="button"
-                tabIndex={0}
-                onClick={() => onLightboxOpen(item.type, item.src)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    onLightboxOpen(item.type, item.src);
-                  }
-                }}
-                data-type={item.type}
-                data-src={item.src}
-                aria-label={item.alt}
-              >
-                {/* If video, you might use thumbnail if you have one. For simplicity show image tag when image, else show a poster/thumb if available */}
-                {item.type === "image" ? (
-                  <img src={item.src} alt={item.alt} loading="lazy" />
-                ) : (
-                  // For videos, just show a placeholder thumbnail (server could provide one later)
-                  <div style={{ padding: 18, textAlign: "center", color: "var(--white-dim)" }}>
-                    <img
-                      src={item.thumb || "/images/after-thumb.jpg"}
-                      alt={item.alt}
-                      style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                    />
+          {years.map((year) => (
+            <div key={year} style={{ marginBottom: "3rem" }}>
+              <h3 className="year-heading">{year}</h3>
+
+              <div className="gallery-grid">
+                {groupedByYear[year].map((item, i) => (
+                  <div
+                    key={item.filename + "-" + i}
+                    className="gallery-item"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => onLightboxOpen(item.type, item.src)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        onLightboxOpen(item.type, item.src);
+                      }
+                    }}
+                  >
+                    {item.type === "image" ? (
+                      <img src={item.src} alt={item.alt} loading="lazy" />
+                    ) : (
+                      <img src="/images/after-thumb.jpg" alt={item.alt} />
+                    )}
                   </div>
-                )}
+                ))}
               </div>
-            ))}
+            </div>
+          ))}
 
-            {!loading && images.length === 0 && (
-              <p className="muted">No images have been uploaded yet for Expression.</p>
-            )}
-          </div>
+          {!loading && images.length === 0 && (
+            <p className="muted">No media uploaded yet.</p>
+          )}
         </div>
       </section>
     </main>
