@@ -1,0 +1,246 @@
+.admin-login {
+  height: 100vh;
+  display: grid;
+  place-content: center;
+  gap: 1rem;
+  background: #05030f;
+  color: white;
+}
+
+.admin-login input {
+  padding: 0.8rem;
+  border-radius: 8px;
+}
+
+.admin-login button {
+  padding: 0.8rem;
+  border-radius: 8px;
+  background: gold;
+  border: none;
+  cursor: pointer;
+}
+
+.admin-page {
+  padding: 2rem;
+  background: #05030f;
+  min-height: 100vh;
+  color: white;
+}
+
+.admin-nav {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+}
+
+.upload-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 2rem;
+}
+
+.upload-card {
+  background: #020617;
+  padding: 1.5rem;
+  border-radius: 12px;
+  border: 1px solid #444;
+  text-align: center;
+}
+.admin-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #020617;
+  padding: 12px 20px;
+  border-bottom: 1px solid rgba(148,163,184,0.3);
+  margin-bottom: 20px;
+}
+
+.admin-user {
+  font-size: 14px;
+  color: #e5e7eb;
+}
+
+.logout-btn {
+  background: #dc2626;
+  color: white;
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+}
+
+.logout-btn:hover {
+  background: #b91c1c;
+}
+.upload-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 30px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.upload-card {
+  background: linear-gradient(135deg, #020617, #020617ee);
+  border: 1px solid rgba(148,163,184,0.3);
+  border-radius: 20px;
+  padding: 30px 24px;
+  box-shadow: 0 0 30px rgba(0,0,0,0.6);
+  transition: all 0.3s ease;
+}
+
+.upload-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 0 45px rgba(168,85,247,0.4);
+}
+
+.upload-card h2 {
+  margin-bottom: 16px;
+  letter-spacing: 0.2em;
+}
+
+.upload-card.expression h2 { color: #facc15; }
+.upload-card.invicta h2 { color: #ec4899; }
+.upload-card.novatos h2 { color: #38bdf8; }
+
+.upload-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.upload-card input[type="file"] {
+  background: #020617;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(148,163,184,0.4);
+  color: white;
+}
+
+.upload-card button {
+  background: linear-gradient(135deg, #facc15, #eab308);
+  border: none;
+  padding: 10px;
+  border-radius: 999px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.upload-card button:hover {
+  transform: scale(1.05);
+}
+
+.admin-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.logout-btn {
+  background: #dc2626;
+  color: white;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+}
+/* ===== Messages Section ===== */
+
+.messages-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.message-card {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 14px;
+  padding: 1.2rem 1.4rem;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(6px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.message-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.message-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 1rem;
+  margin-bottom: 0.4rem;
+  color: #f1f1f1;
+}
+
+.message-header b {
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.message-date {
+  font-size: 1rem;
+  opacity: 0.6;
+  white-space: nowrap;
+}
+
+.message-body {
+  font-size: 1.5rem;
+  line-height: 1.45;
+  color: #ddd;
+  margin: 0.6rem 0 1rem;
+  flex-grow: 1;
+}
+
+.delete-message {
+  align-self: flex-end;
+  background: transparent;
+  border: 3px solid #ff6b6b;
+  color: #ff6b6b;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-left: 10px;
+}
+
+.delete-message:hover {
+  background: #ff6b6b;
+  color: #fff;
+  transform: scale(1.05);
+}
+
+.delete-message:active {
+  transform: scale(0.96);
+}
+.reply-message{
+  align-self: flex-end;
+  background: transparent;
+  border: 3px solid #3cb91a;
+  color: #3cb91a;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.reply-message:hover {
+  background: #3cb91a;
+  color: #fff;
+  transform: scale(1.05);
+}
+
+.reply-message:active {
+  transform: scale(0.96);
+}
+
